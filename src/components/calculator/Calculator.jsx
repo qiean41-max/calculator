@@ -1,15 +1,43 @@
-import { useState } from "react";
+import { useState, useEffect, useCallback } from "react";
 import React from "react";
-import { useEffect } from "react";
 import Screen from "@/components/calculator/Screen";
 import Keypad from "@/components/calculator/Keypad";
+import History from "@/components/calculator/History";
 
 export default function Calculator() {
   const [calc, setCalc] = useState("");
   const [calculated, setCalculated] = useState(false);
+  const [history, setHistory] = useState([]);
+  const [showHistory, setShowHistory] = useState(false);
   const operations = ["/", "*", "+", "-", "."];
   const numbers = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"];
   const ref = React.createRef();
+
+  // 从 localStorage 加载历史记录
+  useEffect(() => {
+    const savedHistory = localStorage.getItem("calculator-history");
+    if (savedHistory) {
+      try {
+        setHistory(JSON.parse(savedHistory));
+      } catch (e) {
+        console.error("Failed to parse history:", e);
+      }
+    }
+  }, []);
+
+  // 保存历史记录到 localStorage
+  useEffect(() => {
+    localStorage.setItem("calculator-history", JSON.stringify(history));
+  }, [history]);
+
+  const addToHistory = useCallback((expression, result) => {
+    const newHistoryItem = {
+      expression: expression,
+      result: result,
+      timestamp: new Date().toISOString(),
+    };
+    setHistory((prevHistory) => [newHistoryItem, ...prevHistory].slice(0, 50)); // 最多保留50条记录
+  }, []);
 
   const updateCalc = (value) => {
     const displayValue = ref.current;
@@ -21,9 +49,7 @@ export default function Calculator() {
       (operations.includes(value) && operations.includes(calc.slice(-1)))
     ) {
       return;
-    } else if (!operations.includes(value)) {
-      setCalc((+calc + +value).toString());
-
+    } else if (!operations.includes(value) && !calculated) {
       if (calc.length > 7) {
         displayValue.style.fontSize = "2.5rem";
       }
@@ -31,10 +57,6 @@ export default function Calculator() {
         displayValue.style.width = "fit-content";
         displayValue.style.overflow = "hidden";
         return setCalc(calc.toString());
-      } else if (calc.length === 11 && operations.includes(value)) {
-        console.log("hi");
-      } else {
-        console.error();
       }
     }
 
@@ -50,34 +72,63 @@ export default function Calculator() {
     } else if (calculated === true && value === "0") {
       setCalculated(false);
       return setCalc("");
-    } else {
-      console.error();
     }
     setCalc(calc + value);
   };
 
   const calculate = () => {
-    if (eval(calc) === undefined) {
+    if (!calc || calc === "") {
       return;
     }
-    setCalculated(true);
-    setCalc(eval(calc).toString());
+    try {
+      const result = eval(calc).toString();
+      setCalculated(true);
+      addToHistory(calc, result);
+      setCalc(result);
+    } catch (e) {
+      console.error("Calculation error:", e);
+    }
   };
+
   const clear = () => {
     setCalculated(false);
     setCalc("");
+    const displayValue = ref.current;
+    if (displayValue) {
+      displayValue.style.fontSize = "3.3rem";
+      displayValue.style.width = "auto";
+      displayValue.style.overflow = "visible";
+    }
   };
+
   const del = () => {
     if (calc === "") {
       return;
     }
     const displayValue = ref.current;
-    if (calc.length < 7) {
+    if (calc.length < 8) {
       displayValue.style.fontSize = "3.3rem";
     }
 
     const value = calc.slice(0, -1);
     setCalc(value);
+  };
+
+  // 处理历史记录点击
+  const handleHistoryClick = (item) => {
+    setCalc(item.result);
+    setCalculated(true);
+  };
+
+  // 清除历史记录
+  const handleClearHistory = () => {
+    setHistory([]);
+    localStorage.removeItem("calculator-history");
+  };
+
+  // 切换历史记录显示
+  const toggleHistory = () => {
+    setShowHistory(!showHistory);
   };
 
   const onKeyDown = (e) => {
@@ -86,13 +137,16 @@ export default function Calculator() {
     } else if (e.key === "Enter" || e.key === "=") {
       calculate();
     } else if (e.key === "Backspace") del();
+    else if (e.key === "Escape") clear();
   };
+
   useEffect(() => {
     window.addEventListener("keydown", onKeyDown);
     return () => {
       window.removeEventListener("keydown", onKeyDown);
     };
   });
+
   return (
     <main>
       <article className="calculator">
@@ -103,6 +157,14 @@ export default function Calculator() {
           del={del}
           clear={clear}
           onKeyDown={onKeyDown}
+          toggleHistory={toggleHistory}
+          showHistory={showHistory}
+        />
+        <History
+          history={history}
+          onHistoryClick={handleHistoryClick}
+          onClearHistory={handleClearHistory}
+          isVisible={showHistory}
         />
       </article>
     </main>

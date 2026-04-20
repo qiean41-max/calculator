@@ -81,6 +81,13 @@ const Keypad = (props) => {
         RESET
       </button>
       <button
+        className="history-toggle"
+        onClick={props.toggleHistory}
+        title={props.showHistory ? "隐藏历史记录" : "显示历史记录"}
+      >
+        {props.showHistory ? "隐藏" : "历史"}
+      </button>
+      <button
         className="equals-key"
         id="equals-key"
         value="="
