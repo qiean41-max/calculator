@@ -214,15 +214,24 @@ header {
 
 .history-item {
   padding: 1rem 1.2rem;
-  cursor: pointer;
   transition: all 0.2s ease;
   display: flex;
-  flex-direction: column;
-  gap: 0.3rem;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
 }
 
 .history-item:hover {
   transform: translateX(5px);
+}
+
+.history-content {
+  cursor: pointer;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
 }
 
 .history-expression {
@@ -235,6 +244,28 @@ header {
   font-size: 1.4rem;
   font-weight: 700;
   font-family: var(--main-font);
+}
+
+.history-delete-btn {
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  border-radius: 50%;
+  border: none;
+  background-color: rgba(255, 255, 255, 0.1);
+  color: inherit;
+  font-size: 1rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+  font-family: var(--main-font);
+}
+
+.history-delete-btn:hover {
+  background-color: rgba(255, 100, 100, 0.8);
+  transform: scale(1.1);
 }
 
 .empty-history {

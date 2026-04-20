@@ -1,6 +1,6 @@
 import React from "react";
 
-const History = ({ history, onHistoryClick, onClearHistory, isVisible }) => {
+const History = ({ history, onHistoryClick, onClearHistory, onDeleteHistory, isVisible }) => {
   if (!isVisible) return null;
 
   return (
@@ -9,7 +9,7 @@ const History = ({ history, onHistoryClick, onClearHistory, isVisible }) => {
         <h3>计算历史</h3>
         {history.length > 0 && (
           <button className="clear-history-btn" onClick={onClearHistory}>
-            清除
+            全部清除
           </button>
         )}
       </div>
@@ -21,10 +21,24 @@ const History = ({ history, onHistoryClick, onClearHistory, isVisible }) => {
             <div
               key={index}
               className="history-item"
-              onClick={() => onHistoryClick(item)}
             >
-              <div className="history-expression">{item.expression}</div>
-              <div className="history-result">= {item.result}</div>
+              <div 
+                className="history-content"
+                onClick={() => onHistoryClick(item)}
+              >
+                <div className="history-expression">{item.expression}</div>
+                <div className="history-result">= {item.result}</div>
+              </div>
+              <button
+                className="history-delete-btn"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onDeleteHistory(index);
+                }}
+                title="删除此条记录"
+              >
+                ✕
+              </button>
             </div>
           ))
         )}

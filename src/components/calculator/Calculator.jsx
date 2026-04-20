@@ -129,7 +129,16 @@ export default function Calculator() {
     setCalculated(true);
   };
 
-  // 清除历史记录
+  // 单独删除某条历史记录
+  const handleDeleteHistory = (index) => {
+    setHistory((prevHistory) => {
+      const newHistory = prevHistory.filter((_, i) => i !== index);
+      localStorage.setItem("calculator-history", JSON.stringify(newHistory));
+      return newHistory;
+    });
+  };
+
+  // 清除所有历史记录
   const handleClearHistory = () => {
     setHistory([]);
     localStorage.removeItem("calculator-history");
@@ -173,6 +182,7 @@ export default function Calculator() {
           history={history}
           onHistoryClick={handleHistoryClick}
           onClearHistory={handleClearHistory}
+          onDeleteHistory={handleDeleteHistory}
           isVisible={showHistory}
         />
       </article>
