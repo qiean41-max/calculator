@@ -9,6 +9,7 @@ export default function Calculator() {
   const [calculated, setCalculated] = useState(false);
   const [history, setHistory] = useState([]);
   const [showHistory, setShowHistory] = useState(false);
+  const [currentExpression, setCurrentExpression] = useState("");
   const operations = ["/", "*", "+", "-", "."];
   const numbers = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"];
   const ref = React.createRef();
@@ -40,6 +41,9 @@ export default function Calculator() {
   }, []);
 
   const updateCalc = (value) => {
+    // 当开始新的输入时，清除之前的表达式显示
+    setCurrentExpression("");
+    
     const displayValue = ref.current;
     //************* BEFORE CALCULATION *************//
     if (value === "0" && calc === "0") {
@@ -84,6 +88,8 @@ export default function Calculator() {
       const result = eval(calc).toString();
       setCalculated(true);
       addToHistory(calc, result);
+      // 计算完成后，设置表达式以便显示
+      setCurrentExpression(calc);
       setCalc(result);
     } catch (e) {
       console.error("Calculation error:", e);
@@ -93,6 +99,7 @@ export default function Calculator() {
   const clear = () => {
     setCalculated(false);
     setCalc("");
+    setCurrentExpression(""); // 清除表达式显示
     const displayValue = ref.current;
     if (displayValue) {
       displayValue.style.fontSize = "3.3rem";
@@ -105,6 +112,7 @@ export default function Calculator() {
     if (calc === "") {
       return;
     }
+    setCurrentExpression(""); // 删除时清除表达式显示
     const displayValue = ref.current;
     if (calc.length < 8) {
       displayValue.style.fontSize = "3.3rem";
@@ -114,8 +122,9 @@ export default function Calculator() {
     setCalc(value);
   };
 
-  // 处理历史记录点击
+  // 处理历史记录点击 - 同时显示表达式和结果
   const handleHistoryClick = (item) => {
+    setCurrentExpression(item.expression);
     setCalc(item.result);
     setCalculated(true);
   };
@@ -150,7 +159,7 @@ export default function Calculator() {
   return (
     <main>
       <article className="calculator">
-        <Screen ref={ref} calc={calc} />
+        <Screen ref={ref} calc={calc} expression={currentExpression} />
         <Keypad
           updateCalc={updateCalc}
           calculate={calculate}
